@@ -1,0 +1,4 @@
+version: "2.0.0"
+description: "Wire format broadcast by the ESP-NOW handheld controller. Header-only, stdint-only; receivers memcpy the packed little-endian struct."
+url: "https://github.com/runeharlyk/esp-now-controller"
+license: "MIT"
