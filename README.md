@@ -15,6 +15,42 @@ over the **Web Serial API** and visualizes the joysticks live - see
 > The wire format in [`include/controller_packet.h`](include/controller_packet.h)
 > is versioned so it can grow without breaking receivers.
 
+## Printed board
+
+The board is 3D printed rather than etched or ordered from a fab.
+The copper pattern is embossed into the print as ridges standing 0.6 mm proud of a 1.6 mm plate.
+Copper tape is applied over it, scored along each ridge with a craft knife, and the surrounding foil is peeled away.
+Components are then soldered directly to the remaining tape.
+Traces are 1.5 mm and 2.0 mm wide and there are no vias, which is what makes the pattern cuttable by hand.
+
+| Front | Back | Side |
+|-------|------|------|
+| ![Front](images/front.jpg) | ![Back](images/back.jpg) | ![Side](images/side.jpg) |
+
+The sticks, module and power switch mount on the front; the copper tape and the battery and charger modules sit on the back.
+
+Print [`esp-controller-pcb/esp-controller-pcb.stl`](esp-controller-pcb/esp-controller-pcb.stl) flat with the ridges facing up, no supports.
+A 0.4 mm nozzle resolves the 1.5 mm minimum feature comfortably.
+Prefer PETG or ABS over PLA: soldering conducts heat into the substrate through the foil, and PLA softens near 60 C, which lets pads shift.
+Low-temperature bismuth solder (Sn42Bi58, melting near 138 C) reduces that further, and any wire leaving the board should be strain-relieved because tape pads have little peel strength.
+
+Also published on Thingiverse: <https://www.thingiverse.com/thing:7397920>
+
+### Regenerating the STL
+
+[`tools/kicad_pcb_to_stl.py`](tools/kicad_pcb_to_stl.py) builds the solid straight from the `.kicad_pcb`: outline from `Edge.Cuts`, copper buffered to its real width and extruded, pad and via holes drilled with an FDM margin, then unioned into one watertight body.
+It carries its own dependency metadata, so `uv` resolves everything on first run:
+
+```bash
+uv run tools/kicad_pcb_to_stl.py esp-controller-pcb/esp-controller-pcb.kicad_pcb   -o esp-controller-pcb/esp-controller-pcb.stl --copper-side top --rotate180
+```
+
+`--copper-side top` makes the copper protrude from the top face, which is the one you tape; `--rotate180` negates X and Y to spin the board in plane.
+Together they give the orientation of the committed STL.
+A fresh run places the solid at the origin and can differ by a couple of triangles, since the boolean triangulation is not deterministic; the geometry is unchanged.
+Pass `--step out.step` for a BREP solid instead, which is the useful form for designing a grip or enclosure against.
+
+
 ## Wiring
 
 All four joystick axes **must** be on **ADC1** - ESP-NOW uses the Wi-Fi radio,
