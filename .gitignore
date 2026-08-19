@@ -13,3 +13,7 @@ compile_commands.json
 *.bak
 _autosave-*
 fp-info-cache
+__pycache__/
+*.pyc
+~*.lck
+package-lock.json
