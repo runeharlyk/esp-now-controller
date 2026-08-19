@@ -3,12 +3,12 @@
 A handheld controller built on an **ESP32-S3 Super Mini**. It reads two
 two-axis analog joysticks (plus their push-switches), applies per-axis
 calibration / deadzone / inversion, and **broadcasts** the normalized state
-over ESP-NOW at 50 Hz. No pairing is required — any receiver that adds the
+over ESP-NOW at 50 Hz. No pairing is required - any receiver that adds the
 broadcast address as an ESP-NOW peer (on the same Wi-Fi channel) will hear it.
 
 Calibration and tuning are configured at runtime through a small text **CLI**
 on the native USB port. The Svelte web app in [`app/`](app/) drives that CLI
-over the **Web Serial API** and visualizes the joysticks live — see
+over the **Web Serial API** and visualizes the joysticks live - see
 [App](#web-app-app).
 
 > Planned later: OLED status screen (SSD1306), MPU6050 IMU, and a magnetometer.
@@ -17,7 +17,7 @@ over the **Web Serial API** and visualizes the joysticks live — see
 
 ## Wiring
 
-All four joystick axes **must** be on **ADC1** — ESP-NOW uses the Wi-Fi radio,
+All four joystick axes **must** be on **ADC1** - ESP-NOW uses the Wi-Fi radio,
 which permanently takes over ADC2, so ADC2 pins read garbage while running.
 
 | Signal              | GPIO  | Notes                          |
@@ -41,7 +41,7 @@ To change a pin, edit the `AXIS_*` / `PIN_BTN_*` defines at the top of
 
 ## Wire format (v2)
 
-Broadcast packet (little-endian, packed) — see `controller_packet.h`:
+Broadcast packet (little-endian, packed) - see `controller_packet.h`:
 
 | Field   | Type     | Meaning                                          |
 |---------|----------|--------------------------------------------------|
@@ -108,10 +108,13 @@ A Vite + Svelte 5 single-page app that connects to the controller over the
 **Web Serial API**, visualizes both joysticks live, and exposes the calibration
 CLI as buttons/sliders plus a raw console.
 
+**Hosted at <https://runeharlyk.github.io/esp-now-controller/>** - plug the controller in and use it there, no checkout required.
+Web Serial needs a secure context, which the Pages origin provides.
+
 ```bash
 cd app
-npm install
-npm run dev      # open the printed http://localhost:5173
+pnpm install
+pnpm dev         # open the printed http://localhost:5173
 ```
 
 Then click **Connect device** and pick the controller's serial port. Web Serial
@@ -119,8 +122,9 @@ requires a Chromium browser (**Chrome/Edge**, desktop) served over **https** or
 **localhost** (the dev server is fine). On connect the app fetches the config
 and turns telemetry streaming on so the sticks animate immediately.
 
-`npm run build` emits a static bundle in `app/dist/` (relative asset paths, so
-it can be hosted anywhere — or later served from the device itself).
+`pnpm build` emits a static bundle in `app/dist/` (relative asset paths, so it
+can be hosted anywhere - or later served from the device itself).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds that bundle on every push to `main` and publishes it to GitHub Pages.
 
 ## Receiver quick-start
 
